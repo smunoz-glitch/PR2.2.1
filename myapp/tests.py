@@ -1,14 +1,13 @@
-from django.test import TestCase
 
-# Create your tests here.
+from django.test import TestCase
+from django.contrib.auth.models import User
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.common.by import By
 
-class MySeleniumTests(StaticLiveServerTestCase):
 
-    fixtures = ['testdb.json']
+class MySeleniumTests(StaticLiveServerTestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -17,6 +16,11 @@ class MySeleniumTests(StaticLiveServerTestCase):
         opts.add_argument("--headless")
         cls.selenium = WebDriver(options=opts)
         cls.selenium.implicitly_wait(5)
+
+        user = User.objects.create_user("isard", "isard@isardvdi.com", "pirineus")
+        user.is_superuser = True
+        user.is_staff = True
+        user.save()
 
     @classmethod
     def tearDownClass(cls):
@@ -29,10 +33,10 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertEqual(self.selenium.title, "Log in | Django site admin")
 
         username_input = self.selenium.find_element(By.NAME, "username")
-        username_input.send_keys('admin')
+        username_input.send_keys('isard')
 
         password_input = self.selenium.find_element(By.NAME, "password")
-        password_input.send_keys('admin123')
+        password_input.send_keys('pirineus')
 
         self.selenium.find_element(By.XPATH, '//input[@value="Log in"]').click()
 
